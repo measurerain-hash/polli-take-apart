@@ -95,10 +95,12 @@
       <ul class="parts" id="parts"></ul>
       <div class="fact" id="fact"><h2>Pick a part</h2><p>The toaster is waiting to be opened. Start with the shell, then follow the heat.</p></div>
       <div class="status" id="status"></div>
+      <polli-connect budget="5" expiry="7"></polli-connect>
       <div class="badge"><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai"></a></div>
     </section>
   </div>
 </div>
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 <script>
 (() => {
   const parts = {
@@ -112,7 +114,9 @@
     bread:{name:'Bread', short:'Not part of the machine', fact:'Bread is the payload. Its surface dries and browns through the Maillard reaction and caramelisation; the toaster only supplies heat and time. Different breads need different darkness settings.'}
   };
   const stage = document.getElementById('stage'), list = document.getElementById('parts'), fact = document.getElementById('fact'), status = document.getElementById('status');
-  let current = null, open = false;
+  let current = null, open = false, userKey = null;
+  const connect = document.querySelector('polli-connect');
+  connect?.addEventListener('change', () => { userKey = connect.apiKey || null; });
 
   function renderList() {
     list.innerHTML = '';
@@ -138,10 +142,23 @@
     const ai = document.getElementById('ai'); ai.textContent = 'Asking…';
     try {
       const prompt = `Explain in two short, factual sentences what the ${p.name.toLowerCase()} in a pop-up toaster does. Avoid invented specifications.`;
-      const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai&seed=' + Math.floor(Math.random()*1e9), {headers:{Accept:'text/plain'}});
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const text = (await res.text()).trim().slice(0, 500);
-      ai.textContent = 'AI: ' + text;
+      let text = '';
+      if (userKey) {
+        try {
+          const gr = await fetch('https://gen.pollinations.ai/v1/chat/completions', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${userKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: 'openai/gpt-5.4-nano', messages: [{ role: 'user', content: prompt }] })
+          });
+          if (gr.ok) text = String((await gr.json())?.choices?.[0]?.message?.content || '');
+        } catch {}
+      }
+      if (!text) {
+        const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai&seed=' + Math.floor(Math.random()*1e9), {headers:{Accept:'text/plain'}});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        text = (await res.text()).trim();
+      }
+      ai.textContent = 'AI: ' + text.slice(0, 500);
     } catch (e) { ai.textContent = 'AI unavailable: ' + e.message; }
   }
 
