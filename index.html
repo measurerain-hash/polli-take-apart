@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take It Apart — a toaster, piece by piece</title>
+<style>
+  :root{--bg:#e9e4d8;--ink:#25231f;--muted:#6e6a60;--line:#b9b09e;--accent:#a4472d;--panel:#f4efe4}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:100vh}
+  .page{width:min(1080px,94vw);margin:auto;padding:30px 0 60px}
+  header{border-bottom:2px solid var(--ink);padding-bottom:14px;display:flex;justify-content:space-between;gap:20px;align-items:flex-end}
+  .eyebrow{font:700 .68rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}h1{margin:0;font:650 clamp(2.2rem,5vw,4rem)/.95 Georgia,serif;letter-spacing:-.05em}.intro{max-width:320px;color:var(--muted);text-align:right}.intro b{color:var(--ink)}
+  @media(max-width:720px){header{flex-direction:column;align-items:flex-start}.intro{text-align:left}}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-top:22px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:18px}
+  .stage{position:relative;background:radial-gradient(circle at 50% 35%,#fffaf0,#ddd3c1);border:1px solid var(--line);border-radius:3px;overflow:hidden;min-height:420px}
+  svg{display:block;width:100%;height:auto;touch-action:manipulation}
+  .part{cursor:pointer;transition:transform .6s cubic-bezier(.2,.8,.2,1), filter .2s;transform-origin:center}.part:hover{filter:brightness(1.08) drop-shadow(0 2px 2px #0002)}
+  .part.active{filter:drop-shadow(0 0 0.28rem #a4472d)}
+  .stage.open .p1{transform:translate(-74px,-38px) rotate(-5deg)}.stage.open .p2{transform:translate(70px,-52px) rotate(8deg)}.stage.open .p3{transform:translate(-30px,62px) rotate(-7deg)}.stage.open .p4{transform:translate(54px,78px) rotate(5deg)}.stage.open .p5{transform:translate(-84px,76px) rotate(-9deg)}.stage.open .p6{transform:translate(0,126px)}.stage.open .p7{transform:translate(92px,38px) rotate(10deg)}
+  .stage:not(.open) .part{transition-duration:.45s}
+  .hint{position:absolute;left:14px;bottom:12px;color:var(--muted);font:11px ui-monospace,monospace;background:#f4efe4cc;padding:3px 6px;border-radius:2px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:1px solid var(--ink);background:var(--ink);color:#f4efe4;padding:10px 15px;border-radius:2px;cursor:pointer;font-weight:650}button.secondary{background:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:wait}
+  .parts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}.parts button{width:100%;text-align:left;background:#fbf7ed;color:var(--ink);border:1px solid var(--line);font-weight:500;padding:9px 10px}.parts button:hover,.parts button.active{border-color:var(--accent);background:#fffaf0}
+  .parts small{display:block;color:var(--muted);font:10px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+  .fact{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;min-height:130px}.fact h2{margin:0 0 6px;font:650 1.1rem Georgia,serif}.fact p{margin:0;color:#4f4b43;font-size:.92rem}.fact .ai{color:var(--muted);font:11px ui-monospace,monospace;margin-top:8px}
+  .status{min-height:18px;color:var(--muted);font:11px ui-monospace,monospace;margin-top:8px}.badge img{height:18px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div><div class="eyebrow">An everyday object, opened</div><h1>Take It Apart</h1></div>
+    <div class="intro"><b>A toaster is a small machine with strong opinions.</b><br>Open it, pick a part, and find out what it actually does.</div>
+  </header>
+  <div class="grid">
+    <section class="panel">
+      <div class="stage" id="stage">
+        <svg viewBox="0 0 620 480" role="img" aria-label="Exploded view of a toaster">
+          <defs>
+            <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde0"/><stop offset=".5" stop-color="#aeb6bb"/><stop offset="1" stop-color="#7d878d"/></linearGradient>
+            <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5258"/><stop offset="1" stop-color="#252b30"/></linearGradient>
+            <linearGradient id="bread" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7bd72"/><stop offset="1" stop-color="#c98d42"/></linearGradient>
+            <filter id="shadow"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".25"/></filter>
+          </defs>
+          <g class="part p1" data-part="shell" filter="url(#shadow)">
+            <rect x="190" y="150" width="250" height="170" rx="26" fill="url(#metal)" stroke="#5b646a" stroke-width="2"/>
+            <rect x="214" y="174" width="202" height="24" rx="7" fill="url(#dark)"/>
+            <rect x="218" y="180" width="194" height="7" rx="3" fill="#1a1e21"/>
+            <text x="315" y="300" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#4c555b">OUTER SHELL</text>
+          </g>
+          <g class="part p2" data-part="slots" filter="url(#shadow)">
+            <rect x="218" y="130" width="194" height="34" rx="12" fill="url(#dark)" stroke="#454d53" stroke-width="2"/>
+            <rect x="236" y="140" width="74" height="13" rx="6" fill="#0f1214"/><rect x="320" y="140" width="74" height="13" rx="6" fill="#0f1214"/>
+          </g>
+          <g class="part p3" data-part="element" filter="url(#shadow)">
+            <path d="M245 246h152" stroke="#d66a42" stroke-width="7" stroke-linecap="round"/>
+            <path d="M245 260h152" stroke="#d66a42" stroke-width="7" stroke-linecap="round"/>
+            <path d="M245 274h152" stroke="#d66a42" stroke-width="7" stroke-linecap="round"/>
+            <path d="M245 288h152" stroke="#d66a42" stroke-width="7" stroke-linecap="round"/>
+            <text x="315" y="334" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#6d4a3e">HEATING ELEMENTS</text>
+          </g>
+          <g class="part p4" data-part="carriage" filter="url(#shadow)">
+            <rect x="238" y="190" width="154" height="12" rx="6" fill="#6f7b82"/>
+            <rect x="238" y="204" width="154" height="8" rx="4" fill="#56636a"/>
+            <path d="M238 216h154" stroke="#8d9aa1" stroke-width="3"/>
+          </g>
+          <g class="part p5" data-part="lever" filter="url(#shadow)">
+            <rect x="160" y="178" width="24" height="58" rx="8" fill="#394248"/>
+            <rect x="151" y="170" width="42" height="18" rx="8" fill="#e2e6e8"/>
+            <text x="172" y="262" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#4f585d">LEVER</text>
+          </g>
+          <g class="part p6" data-part="cord" filter="url(#shadow)">
+            <path d="M315 320v54c0 18-14 26-32 26h-40" fill="none" stroke="#363d42" stroke-width="9" stroke-linecap="round"/>
+            <rect x="180" y="389" width="40" height="20" rx="5" fill="#2d3338"/>
+            <path d="M180 396h-15M180 404h-15" stroke="#7d878d" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g class="part p7" data-part="crumb" filter="url(#shadow)">
+            <rect x="210" y="326" width="210" height="18" rx="7" fill="#6d5a43"/>
+            <rect x="226" y="331" width="178" height="7" rx="3" fill="#4a3c2c"/>
+            <text x="315" y="360" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#7d6b53">CRUMB TRAY</text>
+          </g>
+          <g class="part p8" data-part="bread" opacity=".95">
+            <path d="M250 132c0-26 22-42 55-42s55 16 55 42v8H250z" fill="url(#bread)" stroke="#a97432" stroke-width="2"/>
+            <path d="M262 138v-10c0-16 14-26 38-26s38 10 38 26v10" fill="none" stroke="#b58042" stroke-width="2" opacity=".5"/>
+          </g>
+        </svg>
+        <div class="hint">Click a part · or open it</div>
+      </div>
+      <div class="row"><button id="toggle">Open it</button><button id="reset" class="secondary">Put it back</button></div>
+    </section>
+    <section class="panel">
+      <h2 style="margin:0 0 4px;font:650 1.2rem Georgia,serif">Parts</h2>
+      <p style="margin:0;color:var(--muted);font-size:.86rem">Facts here are local and deliberately conservative. AI is optional, and labelled.</p>
+      <ul class="parts" id="parts"></ul>
+      <div class="fact" id="fact"><h2>Pick a part</h2><p>The toaster is waiting to be opened. Start with the shell, then follow the heat.</p></div>
+      <div class="status" id="status"></div>
+      <div class="badge"><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai"></a></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const parts = {
+    shell:{name:'Outer shell', short:'The box that keeps heat in and fingers out', fact:'The shell is usually steel or heat-resistant plastic. It hides the live parts and carries the slots, lever and controls. Air gaps and feet keep the hot interior away from the counter.'},
+    slots:{name:'Bread slots', short:'Two openings with a spring-loaded carriage', fact:'The slots guide the bread so it stands upright between the heating elements. A carriage lowers the bread and a latch holds it down until the timer or darkness sensor releases it.'},
+    element:{name:'Heating elements', short:'Resistance wire that turns electricity into heat', fact:'Toaster elements are usually nichrome wire wound on mica or ceramic supports. They glow because the wire has resistance; the surrounding metal reflects heat toward the bread.'},
+    carriage:{name:'Carriage and guides', short:'The moving cradle for the bread', fact:'The carriage slides on vertical guides. When you press the lever, it compresses a spring and trips a latch. When the timer releases the latch, the spring pops the toast up.'},
+    lever:{name:'Lever', short:'The handle that arms the spring', fact:'The lever is the user interface: it pushes the carriage down and engages the latch. On most toasters it also closes the main switch, so the elements only heat while the carriage is latched.'},
+    cord:{name:'Power cord and plug', short:'The mains connection', fact:'The cord brings mains electricity to the element circuit. A strain relief keeps the cable from pulling on the internal connections; the plug and cord must match the local mains voltage and plug type.'},
+    crumb:{name:'Crumb tray', short:'A removable tray under the slots', fact:'Crumbs fall through the slot area onto a tray. The tray slides out for cleaning; leaving crumbs inside is a fire risk and a common reason toasters smell burned.'},
+    bread:{name:'Bread', short:'Not part of the machine', fact:'Bread is the payload. Its surface dries and browns through the Maillard reaction and caramelisation; the toaster only supplies heat and time. Different breads need different darkness settings.'}
+  };
+  const stage = document.getElementById('stage'), list = document.getElementById('parts'), fact = document.getElementById('fact'), status = document.getElementById('status');
+  let current = null, open = false;
+
+  function renderList() {
+    list.innerHTML = '';
+    Object.entries(parts).forEach(([id, p]) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button'); b.dataset.part = id;
+      b.innerHTML = `<span>${p.name}</span><small>${p.short}</small>`;
+      b.addEventListener('click', () => select(id));
+      li.appendChild(b); list.appendChild(li);
+    });
+  }
+
+  function select(id) {
+    current = id;
+    const p = parts[id];
+    document.querySelectorAll('.part').forEach((n) => n.classList.toggle('active', n.dataset.part === id));
+    document.querySelectorAll('.parts button').forEach((n) => n.classList.toggle('active', n.dataset.part === id));
+    fact.innerHTML = `<h2>${p.name}</h2><p>${p.fact}</p><button class="secondary" id="ask" style="margin-top:9px;font-size:12px;padding:7px 10px">Ask Pollinations for more</button><div class="ai" id="ai"></div>`;
+    document.getElementById('ask').addEventListener('click', () => ask(p));
+  }
+
+  async function ask(p) {
+    const ai = document.getElementById('ai'); ai.textContent = 'Asking…';
+    try {
+      const prompt = `Explain in two short, factual sentences what the ${p.name.toLowerCase()} in a pop-up toaster does. Avoid invented specifications.`;
+      const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai&seed=' + Math.floor(Math.random()*1e9), {headers:{Accept:'text/plain'}});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = (await res.text()).trim().slice(0, 500);
+      ai.textContent = 'AI: ' + text;
+    } catch (e) { ai.textContent = 'AI unavailable: ' + e.message; }
+  }
+
+  document.getElementById('toggle').addEventListener('click', () => {
+    open = !open; stage.classList.toggle('open', open);
+    document.getElementById('toggle').textContent = open ? 'Close it' : 'Open it';
+    status.textContent = open ? 'Exploded view. Pick any part.' : 'Assembled. The toast is safe.';
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    open = false; stage.classList.remove('open'); document.getElementById('toggle').textContent = 'Open it';
+    document.querySelectorAll('.part,.parts button').forEach((n) => n.classList.remove('active'));
+    fact.innerHTML = '<h2>Pick a part</h2><p>The toaster is waiting to be opened. Start with the shell, then follow the heat.</p>';
+    status.textContent = '';
+  });
+  document.querySelectorAll('.part').forEach((n) => n.addEventListener('click', () => select(n.dataset.part)));
+  renderList();
+})();
+</script>
+</body>
+</html>
